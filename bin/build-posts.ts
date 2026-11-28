@@ -390,14 +390,10 @@ ${inlineBlogCss}</style>
 `;
 }
 
-const profileHtml = '<p>ソフトウェアエンジニア。</p><p><a href="https://github.com/9sako6">GitHub</a></p>';
+const introductionHtml = '<article class="article"><div class="article-content"><p>ソフトウェアエンジニア。</p><p><a href="https://github.com/9sako6">GitHub</a></p></div></article>';
 
-function siteHeader(profileLink = false): string {
-  return `<header class="site-head"><a class="wordmark" href="${profileLink ? "/profile/" : "/"}">9356</a></header>`;
-}
-
-function profileArticle(): string {
-  return `<article class="article"><div class="article-content">${profileHtml}</div></article>`;
+function siteHeader(): string {
+  return '<header class="site-head"><a class="wordmark" href="/">9356</a></header>';
 }
 
 function renderPostBody(post: PublishedPost): string {
@@ -423,17 +419,8 @@ function buildIndexPage(posts: PublishedPost[]): string {
   return layout(
     "9356",
     "ソフトウェアエンジニア。日々の記録と技術について。",
-    `${siteHeader(true)}<main id="main-content" class="index" tabindex="-1"><h1 class="sr-only">記事一覧</h1><ul class="entries" aria-label="記事一覧">${items}</ul></main><aside class="preview" role="region" aria-label="プレビュー" hidden><div class="preview-body" tabindex="0" aria-label="本文"></div></aside><template id="about-preview">${profileArticle()}</template>${templates}`,
+    `${siteHeader()}<main id="main-content" class="index" tabindex="-1"><h1 class="sr-only">記事一覧</h1><ul class="entries" aria-label="記事一覧">${items}</ul></main><aside class="preview" role="region" aria-label="プレビュー" hidden><div class="preview-body" tabindex="0" aria-label="本文"></div></aside><template id="about-preview">${introductionHtml}</template>${templates}`,
     { pathname: "/", ogType: "website", includePreview: true, includeMath: posts.some((post) => containsMath(post.body)) }
-  );
-}
-
-function buildProfilePage(): string {
-  return layout(
-    "9356",
-    "ソフトウェアエンジニア。",
-    `${siteHeader()}<main id="main-content" class="article-page" tabindex="-1"><h1 class="sr-only">9356の紹介</h1>${profileArticle()}</main>`,
-    { pathname: "/profile/" }
   );
 }
 
@@ -510,8 +497,6 @@ function copyReferencedImages(posts: PublishedPost[]) {
 
 function writePosts(posts: PublishedPost[]) {
   writeFileSync(join(outputDir, "index.html"), buildIndexPage(posts));
-  mkdirSync(join(outputDir, "profile"), { recursive: true });
-  writeFileSync(join(outputDir, "profile", "index.html"), buildProfilePage());
 
   for (const post of posts) {
     const postDir = join(outputPostsDir, post.slug);
@@ -534,13 +519,11 @@ function writeRedirects(posts: PublishedPost[]) {
     "/posts / 308",
     "/posts/ / 308",
     "/about /about/ 308",
-    "/profile /profile/ 308",
     ...postRedirects,
     "",
     "/ /index.html 200",
     "/favicon.ico /favicon.ico 200",
     "/about/* /about/:splat 200",
-    "/profile/* /profile/:splat 200",
     "/assets/* /assets/:splat 200",
     "/posts/* /posts/:splat 200",
     "/images/* /images/:splat 200",
