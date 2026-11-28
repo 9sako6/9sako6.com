@@ -32,15 +32,17 @@ function renderInlineMath(container) {
   });
 }
 
-function renderMath() {
-  for (const node of document.querySelectorAll("[data-render-math='true']")) {
+function renderMath(container = document) {
+  for (const node of container.querySelectorAll("[data-render-math='true']")) {
     renderDisplayMath(node);
     renderInlineMath(node);
   }
 }
 
+window.renderArticleMath = renderMath;
+
 if (document.readyState === "loading") {
-  window.addEventListener("DOMContentLoaded", renderMath, { once: true });
+  window.addEventListener("DOMContentLoaded", () => renderMath(), { once: true });
 } else {
   renderMath();
 }
