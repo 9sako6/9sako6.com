@@ -189,6 +189,11 @@
   margin: 28px 0;
   font-size: 0.875rem;
 }
+.article-content .recipe-card {
+  display: table;
+  max-width: none;
+  margin: 0;
+}
 .article-content td,.article-content th {
   padding: 8px 12px;
   border-bottom: 1px solid #000;
