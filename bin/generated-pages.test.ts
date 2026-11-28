@@ -54,18 +54,20 @@ describe("generated pages", () => {
       expect(preview).toContain("本文です。");
       expect(preview).not.toContain("<time");
     }
-    const profile = readGeneratedFile("profile/index.html");
+    const profile = index.match(/<template id="about-preview">([\s\S]*?)<\/template>/)![1];
+    expect(existsSync(join(generatedDistDir, "profile"))).toBe(false);
     expect(profile).toContain("ソフトウェアエンジニア。");
     expect(profile).toContain('href="https://github.com/9sako6">GitHub</a>');
     expect(readGeneratedFile("about/index.html")).toContain("ブログ執筆宣言");
   });
 
   test("各ページに本文への入口と見出しがある", () => {
-    for (const path of ["index.html", "profile/index.html", "about/index.html", "404.html", "posts/why-not-how/index.html"]) {
+    for (const path of ["index.html", "about/index.html", "404.html", "posts/why-not-how/index.html"]) {
       const html = readGeneratedFile(path);
       expect(html).toContain('href="#main-content"');
       expect(html).toMatch(/<main id="main-content"[^>]*tabindex="-1"/);
       expect(html).toContain("<h1");
+      expect(html).toContain('class="wordmark" href="/">9356</a>');
     }
     expect(readGeneratedFile("index.html")).toContain('rel="canonical" href="https://9sako6.com/"');
   });
@@ -79,7 +81,7 @@ describe("generated pages", () => {
         expect(new URL(response.headers.get("location")!).pathname).toBe("/");
         expect(new URL(response.headers.get("location")!).search).toBe("?from=archive");
       }
-      for (const path of ["/", "/profile/", "/about/", "/posts/why-not-how/"]) {
+      for (const path of ["/", "/about/", "/posts/why-not-how/"]) {
         const response = await fetch(new URL(path, server.url), { redirect: "manual" });
         expect(response.status).toBe(200);
       }
@@ -87,7 +89,9 @@ describe("generated pages", () => {
       expect(markdown.status).toBe(200);
       expect(markdown.headers.get("content-type")).toBe("text/markdown; charset=utf-8; variant=GFM");
       expect(await markdown.text()).toContain('# なぜ "How"');
-      expect((await fetch(new URL("/missing/", server.url))).status).toBe(404);
+      for (const path of ["/profile", "/profile/", "/missing/"]) {
+        expect((await fetch(new URL(path, server.url), { redirect: "manual" })).status).toBe(404);
+      }
     } finally {
       server.stop(true);
     }
