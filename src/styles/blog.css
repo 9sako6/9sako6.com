@@ -189,15 +189,50 @@
   margin: 28px 0;
   font-size: 0.875rem;
 }
-.article-content .recipe-card {
-  display: table;
-  max-width: none;
-  margin: 0;
-}
 .article-content td,.article-content th {
   padding: 8px 12px;
   border-bottom: 1px solid #000;
   text-align: left;
+}
+.article-content .recipe-card-scroll {
+  margin: 28px 0;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+.article-content .recipe-card {
+  display: table;
+  width: 100%;
+  min-width: 1120px;
+  max-width: none;
+  margin: 0;
+  border-collapse: collapse;
+  font-size: 1rem;
+}
+.article-content .recipe-card caption {
+  padding: 12px;
+  border: 1px solid #000;
+  border-bottom: 0;
+  text-align: left;
+}
+.article-content .recipe-card th,.article-content .recipe-card td {
+  min-width: 112px;
+  padding: 10px 12px;
+  border: 1px solid #000;
+  vertical-align: middle;
+  font-weight: 400;
+  line-height: 1.6;
+  text-align: center;
+}
+.article-content .recipe-card th,.article-content .recipe-card .ingredient {
+  text-align: left;
+}
+.article-content .recipe-card .ingredient {
+  min-width: 225px;
+}
+.article-content .recipe-card small {
+  display: block;
+  margin-top: 4px;
+  font-size: .875rem;
 }
 .article-content .katex-display {
   overflow-x: auto;

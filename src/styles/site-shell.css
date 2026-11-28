@@ -1,16 +1,6 @@
 :root {
-  --paper: #fff;
-  --panel: #fff;
-  --text: #000;
-  --muted: #000;
-  --line: #000;
-  --line-strong: #000;
-  --font-ui: Arial,"Hiragino Kaku Gothic ProN","Noto Sans JP",Meiryo,sans-serif;
-  --font-display: var(--font-ui);
-  --font-serif: var(--font-ui);
-  --font-mono: ui-monospace,SFMono-Regular,Menlo,monospace;
   color-scheme: light;
-  font-family: var(--font-ui);
+  font-family: Arial,"Hiragino Kaku Gothic ProN","Noto Sans JP",Meiryo,sans-serif;
   font-size: 100%;
   color: #000;
   background: #fff;
