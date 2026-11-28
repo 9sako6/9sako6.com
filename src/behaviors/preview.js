@@ -11,13 +11,11 @@ const sources = [
 const narrow = matchMedia("(max-width:650px)");
 let active = null;
 let openTimer;
-let closeTimer;
 let returnFocus = null;
 let hoverSuppressed = false;
 
 function showPreview(source) {
   clearTimeout(openTimer);
-  clearTimeout(closeTimer);
   if (active !== source) {
     const content = document.getElementById(source.templateId).content.cloneNode(true);
     content.querySelectorAll("img").forEach((image) => {
@@ -36,7 +34,6 @@ function showPreview(source) {
 
 function hidePreview() {
   clearTimeout(openTimer);
-  clearTimeout(closeTimer);
   const focused = preview.contains(document.activeElement);
   preview.hidden = true;
   active = null;
@@ -47,26 +44,13 @@ function hidePreview() {
 sources.forEach((source) => {
   source.link.addEventListener("pointerenter", (event) => {
     if (event.pointerType === "touch" || narrow.matches || hoverSuppressed) return;
-    clearTimeout(closeTimer);
     clearTimeout(openTimer);
     openTimer = setTimeout(() => showPreview(source), 90);
   });
-  source.link.addEventListener("pointerleave", (event) => {
-    if (event.pointerType === "touch" || narrow.matches) return;
-    clearTimeout(openTimer);
-    closeTimer = setTimeout(() => {
-      if (!preview.contains(document.activeElement)) hidePreview();
-    }, 280);
-  });
-});
-preview.addEventListener("pointerenter", () => clearTimeout(closeTimer));
-preview.addEventListener("pointerleave", () => {
-  if (!narrow.matches && !preview.contains(document.activeElement)) {
-    closeTimer = setTimeout(hidePreview, 280);
-  }
+  source.link.addEventListener("pointerleave", () => clearTimeout(openTimer));
 });
 document.addEventListener("pointerdown", (event) => {
-  if (!preview.hidden && !event.target.closest(".preview")) hidePreview();
+  if (!event.target.closest("a,.preview")) hidePreview();
 });
 document.addEventListener("keydown", (event) => {
   if (!preview.hidden && event.key === "Escape") {
@@ -76,10 +60,5 @@ document.addEventListener("keydown", (event) => {
   }
 });
 document.addEventListener("pointermove", () => { hoverSuppressed = false; });
-document.addEventListener("focusin", (event) => {
-  if (!narrow.matches && !preview.hidden && !event.target.closest(".wordmark,.entry-link,.preview")) {
-    hidePreview();
-  }
-});
 narrow.addEventListener("change", hidePreview);
 window.addEventListener("pagehide", hidePreview);
