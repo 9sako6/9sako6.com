@@ -2,6 +2,8 @@ import { existsSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
+import { createDevServer } from "./dev-server";
+import { formatPostDate, formatPostYear } from "./format-date";
 
 const rootDir = join(import.meta.dir, "..");
 const fixtureContentDir = join(rootDir, "bin", "fixtures", "blog-content");
@@ -34,41 +36,79 @@ afterAll(() => {
 });
 
 describe("generated pages", () => {
-  test("記事詳細ページのキャラクター切り替えは装飾として扱う", () => {
-    const html = readGeneratedFile("posts/yukicoder909/index.html");
-
-    expect(html).toContain('class="post-reader"');
-    expect(html).toContain('aria-hidden="true"');
-    expect(html).toContain('src="/assets/reader-ghost.png"');
-    expect(html).toContain('src="/assets/chef-ghost.png"');
-    expect(html).toContain('alt=""');
+  test("一覧は年だけを表示し、記事を開くと年月日も読める", () => {
+    const index = readGeneratedFile("index.html");
+    const dates = [...index.matchAll(/<time class="entry-date" datetime="([^"]+)">([^<]+)<\/time>/g)];
+    expect(dates).toHaveLength(2);
+    expect(dates.map((match) => match[2])).toEqual(["2024", "2024"]);
+    expect(readGeneratedFile("posts/why-not-how/index.html")).toContain(">2024.01.02</time>");
+    expect(formatPostYear("2023-12-31T16:00:00Z")).toBe("2024");
+    expect(formatPostDate("2023-12-31T16:00:00Z")).toBe("2024.01.01");
   });
 
-  test("ブログのPC版横幅はトップページと同じ広さにする", () => {
-    const html = readGeneratedFile("posts/index.html");
-    const css = readFileSync(join(rootDir, "src", "styles", "blog.css"), "utf8");
+  test("プレビューでも記事本文を読め、紹介は短い文とGitHubリンクだけ", () => {
+    const index = readGeneratedFile("index.html");
+    const previews = [...index.matchAll(/<template id="post-\d+">([\s\S]*?)<\/template>/g)];
+    expect(previews).toHaveLength(2);
+    for (const [, preview] of previews) {
+      expect(preview).toContain("本文です。");
+      expect(preview).not.toContain("<time");
+    }
+    const profile = readGeneratedFile("profile/index.html");
+    expect(profile).toContain("ソフトウェアエンジニア。");
+    expect(profile).toContain('href="https://github.com/9sako6">GitHub</a>');
+    expect(readGeneratedFile("about/index.html")).toContain("ブログ執筆宣言");
+  });
 
-    expect(html).toContain('<main id="main-content" class="blog-main">');
-    expect(css).toContain(".blog-main");
-    expect(css).toContain("width: min(100%, 68rem);");
+  test("各ページに本文への入口と見出しがある", () => {
+    for (const path of ["index.html", "profile/index.html", "about/index.html", "404.html", "posts/why-not-how/index.html"]) {
+      const html = readGeneratedFile(path);
+      expect(html).toContain('href="#main-content"');
+      expect(html).toMatch(/<main id="main-content"[^>]*tabindex="-1"/);
+      expect(html).toContain("<h1");
+    }
+    expect(readGeneratedFile("index.html")).toContain('rel="canonical" href="https://9sako6.com/"');
+  });
+
+  test("旧一覧だけをトップへ転送し、個別記事とMarkdownはそのまま読める", async () => {
+    const server = createDevServer(generatedDistDir, 0);
+    try {
+      for (const path of ["/posts", "/posts/"]) {
+        const response = await fetch(new URL(path + "?from=archive", server.url), { redirect: "manual" });
+        expect(response.status).toBe(308);
+        expect(new URL(response.headers.get("location")!).pathname).toBe("/");
+        expect(new URL(response.headers.get("location")!).search).toBe("?from=archive");
+      }
+      for (const path of ["/", "/profile/", "/about/", "/posts/why-not-how/"]) {
+        const response = await fetch(new URL(path, server.url), { redirect: "manual" });
+        expect(response.status).toBe(200);
+      }
+      const markdown = await fetch(new URL("/posts/why-not-how/index.md", server.url));
+      expect(markdown.status).toBe(200);
+      expect(markdown.headers.get("content-type")).toBe("text/markdown; charset=utf-8; variant=GFM");
+      expect(await markdown.text()).toContain('# なぜ "How"');
+      expect((await fetch(new URL("/missing/", server.url))).status).toBe(404);
+    } finally {
+      server.stop(true);
+    }
   });
 
   test("記事一覧はカテゴリで分けず作成日時の降順にする", () => {
-    const html = readGeneratedFile("posts/index.html");
+    const html = readGeneratedFile("index.html");
     const newerPostPosition = html.indexOf('href="/posts/yukicoder909/"');
     const olderPostPosition = html.indexOf('href="/posts/why-not-how/"');
 
     expect(newerPostPosition).toBeGreaterThan(-1);
     expect(olderPostPosition).toBeGreaterThan(-1);
     expect(newerPostPosition).toBeLessThan(olderPostPosition);
-    expect(html.match(/class="post-list"/g)).toHaveLength(1);
+    expect(html.match(/class="entries"/g)).toHaveLength(1);
     expect(html).not.toContain('class="post-index-section"');
     expect(html).not.toContain(">Random</h2>");
     expect(html).not.toContain(">Competitive Programming</h2>");
   });
 
   test("固定ページのCSS参照は生成後にバージョン付きURLになる", () => {
-    const html = readGeneratedFile("index.html");
+    const html = readGeneratedFile("about/index.html");
 
     expect(html).toMatch(/href="\/src\/styles\/site-shell\.css\?v=[a-f0-9]{12}"/);
     expect(html).not.toContain('href="/src/styles/site-shell.css"');

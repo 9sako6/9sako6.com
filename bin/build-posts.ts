@@ -5,7 +5,7 @@ import { fileURLToPath } from "node:url";
 import { marked } from "marked";
 import { resolveContentDir, resolveOutputDir } from "./build-config";
 import { collectLocalImagePaths, extractSummary, parsePostFile, shouldIncludePost } from "./blog-content";
-import { formatPostDate } from "./format-date";
+import { formatPostDate, formatPostYear } from "./format-date";
 
 const footnoteState = {
   defs: new Map<string, string>(),
@@ -41,6 +41,10 @@ function restoreMathBlocks(html: string): string {
 
 marked.use({
   renderer: {
+    heading(token) {
+      const level = Math.min(token.depth + 1, 6);
+      return `<h${level}>${this.parser.parseInline(token.tokens)}</h${level}>\n`;
+    },
     blockquote(token) {
       const alertMatch = token.text.match(/^\[!(NOTE|TIP|IMPORTANT|WARNING|CAUTION)]\n([\s\S]+)$/);
       if (alertMatch) {
@@ -178,13 +182,17 @@ const outputImagesDir = join(outputDir, "images");
 const redirectsPath = join(outputDir, "_redirects");
 const headersPath = join(outputDir, "_headers");
 const markdownContentType = "text/markdown; charset=utf-8; variant=GFM";
-const staticEntries = ["404.html", "about", "assets", "favicon.ico", "index.html"] as const;
+const staticEntries = ["404.html", "about", "assets", "favicon.ico"] as const;
 const inlineSiteShellCss = readFileSync(join(rootDir, "src", "styles", "site-shell.css"), "utf8");
 const inlineBlogCss = readFileSync(join(rootDir, "src", "styles", "blog.css"), "utf8");
-const styleAssetVersion = createHash("sha256")
+const previewScript = readFileSync(join(rootDir, "src", "behaviors", "preview.js"), "utf8");
+const mathScript = readFileSync(join(rootDir, "src", "behaviors", "render-math.js"), "utf8");
+const assetVersion = createHash("sha256")
   .update(inlineSiteShellCss)
   .update("\n")
   .update(inlineBlogCss)
+  .update(previewScript)
+  .update(mathScript)
   .digest("hex")
   .slice(0, 12);
 let currentImageDimensions: Record<string, ImageDimensions> = {};
@@ -338,14 +346,14 @@ function layout(
   title: string,
   description: string,
   body: string,
-  options?: { includeMath?: boolean; pathname?: string; ogType?: "website" | "article"; alternateMarkdownPath?: string }
+  options?: { includeMath?: boolean; includePreview?: boolean; pathname?: string; ogType?: "website" | "article"; alternateMarkdownPath?: string }
 ): string {
   const mathHead = options?.includeMath
     ? `
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css" />
     <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.js"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/contrib/auto-render.min.js"></script>
-    <script defer src="/src/behaviors/render-math.js"></script>`
+    <script defer src="/src/behaviors/render-math.js?v=${assetVersion}"></script>`
     : "";
   const canonicalUrl = new URL(options?.pathname ?? "/", siteUrl).toString();
   const ogType = options?.ogType ?? "website";
@@ -362,7 +370,7 @@ function layout(
     <title>${escapeHtml(title)}</title>
     <meta name="description" content="${escapeHtml(description)}" />
     <link rel="canonical" href="${escapeHtml(canonicalUrl)}" />
-    <meta property="og:site_name" content="9sako6" />
+    <meta property="og:site_name" content="9356" />
     <meta property="og:title" content="${escapeHtml(title)}" />
     <meta property="og:description" content="${escapeHtml(description)}" />
     <meta property="og:type" content="${escapeHtml(ogType)}" />
@@ -371,6 +379,7 @@ function layout(
     <link rel="icon" href="/favicon.ico" sizes="any" />${alternateMarkdownLink}
     <style>${inlineSiteShellCss}
 ${inlineBlogCss}</style>
+    ${options?.includePreview ? `<script defer src="/src/behaviors/preview.js?v=${assetVersion}"></script>` : ""}
     ${mathHead}
   </head>
   <body>
@@ -381,68 +390,59 @@ ${inlineBlogCss}</style>
 `;
 }
 
+const profileHtml = '<p>ソフトウェアエンジニア。</p><p><a href="https://github.com/9sako6">GitHub</a></p>';
+
+function siteHeader(profileLink = false): string {
+  return `<header class="site-head"><a class="wordmark" href="${profileLink ? "/profile/" : "/"}">9356</a></header>`;
+}
+
+function profileArticle(): string {
+  return `<article class="article"><div class="article-content">${profileHtml}</div></article>`;
+}
+
+function renderPostBody(post: PublishedPost): string {
+  currentImageDimensions = post.imageDimensions;
+  try {
+    return marked.parse(post.body, { gfm: true }) as string;
+  } finally {
+    currentImageDimensions = {};
+  }
+}
+
+function postArticle(post: PublishedPost, includeDate = true): string {
+  const date = includeDate
+    ? `<time class="article-date" datetime="${escapeHtml(post.meta.date)}">${escapeHtml(formatPostDate(post.meta.date))}</time>`
+    : "";
+  return `<article class="article">${date}<h1>${escapeHtml(post.meta.title)}</h1><div class="article-content"${containsMath(post.body) ? ' data-render-math="true"' : ""}>${renderPostBody(post)}</div></article>`;
+}
+
 function buildIndexPage(posts: PublishedPost[]): string {
-  const items = posts
-    .map(
-      (post) => `<li class="post-entry">
-        <a href="/posts/${post.slug}/">${escapeHtml(post.meta.title)}</a>
-        <time datetime="${escapeHtml(post.meta.date)}">${escapeHtml(formatPostDate(post.meta.date))}</time>
-        <p>${escapeHtml(post.summary)}</p>
-      </li>`
-    )
-    .join("\n");
+  const items = posts.map((post) => `<li class="entry"><a class="entry-link" href="/posts/${post.slug}/"><time class="entry-date" datetime="${escapeHtml(post.meta.date)}">${escapeHtml(formatPostYear(post.meta.date))}</time><span class="entry-gap">&nbsp;</span><span class="entry-title">${escapeHtml(post.meta.title)}</span></a></li>`).join("\n");
+  const templates = posts.map((post, index) => `<template id="post-${index}">${postArticle(post, false)}</template>`).join("\n");
 
   return layout(
-    "Posts | 9sako6",
-    "公開済みのブログ記事一覧です。",
-    `<main id="main-content" class="blog-main">
-      <nav class="blog-nav" aria-label="ブログ">
-        <a href="/posts/">Blog</a>
-      </nav>
-      <h1 class="sr-only">ブログ記事一覧</h1>
-      <ul class="post-list">
-        ${items}
-      </ul>
-      <nav class="back-link">
-        <a href="/">← トップへ</a>
-      </nav>
-    </main>`,
-    { pathname: "/posts/", ogType: "website" }
+    "9356",
+    "ソフトウェアエンジニア。日々の記録と技術について。",
+    `${siteHeader(true)}<main id="main-content" class="index" tabindex="-1"><h1 class="sr-only">記事一覧</h1><ul class="entries" aria-label="記事一覧">${items}</ul></main><aside class="preview" role="region" aria-label="プレビュー" hidden><div class="preview-body" tabindex="0" aria-label="本文"></div></aside><template id="about-preview">${profileArticle()}</template>${templates}`,
+    { pathname: "/", ogType: "website", includePreview: true, includeMath: posts.some((post) => containsMath(post.body)) }
+  );
+}
+
+function buildProfilePage(): string {
+  return layout(
+    "9356",
+    "ソフトウェアエンジニア。",
+    `${siteHeader()}<main id="main-content" class="article-page" tabindex="-1"><h1 class="sr-only">9356の紹介</h1>${profileArticle()}</main>`,
+    { pathname: "/profile/" }
   );
 }
 
 function buildPostPage(post: PublishedPost): string {
-  currentImageDimensions = post.imageDimensions;
-  const html = marked.parse(post.body, { gfm: true }) as string;
-  const includeMath = containsMath(post.body);
-  currentImageDimensions = {};
-
   return layout(
-    `${post.meta.title} | 9sako6`,
+    `${post.meta.title} | 9356`,
     post.meta.description || post.summary,
-    `<main id="main-content" class="blog-main">
-      <nav class="blog-nav" aria-label="ブログ">
-        <a href="/posts/">Blog</a>
-      </nav>
-      <article>
-        <header class="post-hero">
-          <div>
-            <h1>${escapeHtml(post.meta.title)}</h1>
-            <p class="post-meta"><time datetime="${escapeHtml(post.meta.date)}">${escapeHtml(formatPostDate(post.meta.date))}</time></p>
-          </div>
-          <div class="post-reader" aria-hidden="true">
-            <img class="post-reader-frame" src="/assets/reader-ghost.png" alt="" width="640" height="640" loading="eager" decoding="async" />
-            <img class="post-reader-frame" src="/assets/chef-ghost.png" alt="" width="640" height="640" loading="eager" decoding="async" />
-          </div>
-        </header>
-        <div class="content"${includeMath ? ' data-render-math="true"' : ""}>${html}</div>
-      </article>
-      <hr class="blog-divider" />
-      <nav class="back-link">
-        <a href="/posts/">← 記事一覧へ</a>
-      </nav>
-    </main>`,
-    { includeMath, pathname: `/posts/${post.slug}/`, ogType: "article", alternateMarkdownPath: `/posts/${post.slug}/index.md` }
+    `${siteHeader()}<main id="main-content" class="article-page" tabindex="-1">${postArticle(post)}</main>`,
+    { includeMath: containsMath(post.body), pathname: `/posts/${post.slug}/`, ogType: "article", alternateMarkdownPath: `/posts/${post.slug}/index.md` }
   );
 }
 
@@ -480,10 +480,11 @@ function copyStaticEntries() {
   cpSync(join(rootDir, "src", "styles", "site-shell.css"), join(outputDir, "src", "styles", "site-shell.css"));
   cpSync(join(rootDir, "src", "styles", "blog.css"), join(outputDir, "src", "styles", "blog.css"));
   cpSync(join(rootDir, "src", "behaviors", "render-math.js"), join(outputDir, "src", "behaviors", "render-math.js"));
+  cpSync(join(rootDir, "src", "behaviors", "preview.js"), join(outputDir, "src", "behaviors", "preview.js"));
 }
 
 function versionStylesheetLinks(html: string): string {
-  return html.replace(/href="(\/src\/styles\/(?:site-shell|blog)\.css)"/g, `href="$1?v=${styleAssetVersion}"`);
+  return html.replace(/href="(\/src\/styles\/(?:site-shell|blog)\.css)"/g, `href="$1?v=${assetVersion}"`);
 }
 
 function copyReferencedImages(posts: PublishedPost[]) {
@@ -508,7 +509,9 @@ function copyReferencedImages(posts: PublishedPost[]) {
 }
 
 function writePosts(posts: PublishedPost[]) {
-  writeFileSync(join(outputPostsDir, "index.html"), buildIndexPage(posts));
+  writeFileSync(join(outputDir, "index.html"), buildIndexPage(posts));
+  mkdirSync(join(outputDir, "profile"), { recursive: true });
+  writeFileSync(join(outputDir, "profile", "index.html"), buildProfilePage());
 
   for (const post of posts) {
     const postDir = join(outputPostsDir, post.slug);
@@ -528,13 +531,16 @@ function writeRedirects(posts: PublishedPost[]) {
   const postRedirects = posts.map((post) => `/posts/${post.slug} /posts/${post.slug}/ 308`);
 
   const lines = [
-    "/posts /posts/ 308",
+    "/posts / 308",
+    "/posts/ / 308",
     "/about /about/ 308",
+    "/profile /profile/ 308",
     ...postRedirects,
     "",
     "/ /index.html 200",
     "/favicon.ico /favicon.ico 200",
     "/about/* /about/:splat 200",
+    "/profile/* /profile/:splat 200",
     "/assets/* /assets/:splat 200",
     "/posts/* /posts/:splat 200",
     "/images/* /images/:splat 200",
