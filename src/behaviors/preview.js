@@ -10,12 +10,10 @@ const sources = [
 ];
 const narrow = matchMedia("(max-width:650px)");
 let active = null;
-let openTimer;
 let returnFocus = null;
 let hoverSuppressed = false;
 
 function showPreview(source) {
-  clearTimeout(openTimer);
   if (active !== source) {
     const content = document.getElementById(source.templateId).content.cloneNode(true);
     content.querySelectorAll("img").forEach((image) => {
@@ -33,7 +31,6 @@ function showPreview(source) {
 }
 
 function hidePreview() {
-  clearTimeout(openTimer);
   const focused = preview.contains(document.activeElement);
   preview.hidden = true;
   active = null;
@@ -44,10 +41,8 @@ function hidePreview() {
 sources.forEach((source) => {
   source.link.addEventListener("pointerenter", (event) => {
     if (event.pointerType === "touch" || narrow.matches || hoverSuppressed) return;
-    clearTimeout(openTimer);
-    openTimer = setTimeout(() => showPreview(source), 90);
+    showPreview(source);
   });
-  source.link.addEventListener("pointerleave", () => clearTimeout(openTimer));
 });
 document.addEventListener("pointerdown", (event) => {
   if (!event.target.closest("a,.preview")) hidePreview();
