@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="format-detection" content="telephone=no" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>UI Catalog | 9356</title>
+    <link rel="stylesheet" href="/src/styles/tokens.css" />
+    <link rel="stylesheet" href="/src/styles/site-shell.css" />
+    <link rel="stylesheet" href="/src/styles/blog.css" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <style>
+      .catalog-section {
+        margin: 48px 0;
+        padding-top: 24px;
+        border-top: var(--border-width) solid var(--color-border);
+      }
+      .catalog-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+        gap: var(--space-md);
+        margin: var(--space-md) 0;
+      }
+      .catalog-swatch {
+        border: var(--border-width) solid var(--color-border);
+        padding: var(--space-sm);
+      }
+      .catalog-swatch-chip {
+        height: 40px;
+        border: var(--border-width) solid var(--color-border);
+        margin-bottom: var(--space-sm);
+      }
+      .catalog-token-name {
+        display: block;
+        font-family: var(--font-mono);
+        font-size: var(--text-sm);
+      }
+      .catalog-token-value {
+        display: block;
+        font-size: var(--text-sm);
+      }
+      .catalog-type-row {
+        display: flex;
+        align-items: baseline;
+        gap: var(--space-md);
+        padding: var(--space-sm) 0;
+        border-bottom: var(--border-width) solid var(--color-border);
+      }
+      .catalog-type-row code {
+        min-width: 11em;
+        flex-shrink: 0;
+      }
+      .catalog-space-bar {
+        display: inline-block;
+        height: 12px;
+        background: var(--color-fg);
+        vertical-align: middle;
+      }
+      .catalog-specimen {
+        border: var(--border-width) solid var(--color-border);
+        padding: var(--space-md);
+        margin: var(--space-md) 0;
+      }
+      .catalog-specimen .entries {
+        width: 100%;
+        max-width: none;
+      }
+      .catalog-specimen .site-head {
+        padding: 0;
+      }
+    </style>
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">本文へ移動</a>
+    <header class="site-head"><a class="wordmark" href="/">9356</a></header>
+    <main id="main-content" class="article-page" tabindex="-1">
+      <article class="article">
+        <h1>UI Catalog</h1>
+        <div class="article-content">
+          <p><code>src/styles/tokens.css</code>、<code>src/styles/site-shell.css</code>、<code>src/styles/blog.css</code> で共有するトークンとUIパターンの一覧です。</p>
+
+          <section class="catalog-section" aria-labelledby="catalog-colors">
+            <h2 id="catalog-colors">Colors</h2>
+            <div class="catalog-grid">
+              <div class="catalog-swatch">
+                <div class="catalog-swatch-chip" style="background: var(--color-bg)"></div>
+                <span class="catalog-token-name">--color-bg</span>
+                <span class="catalog-token-value">#fff</span>
+              </div>
+              <div class="catalog-swatch">
+                <div class="catalog-swatch-chip" style="background: var(--color-fg)"></div>
+                <span class="catalog-token-name">--color-fg</span>
+                <span class="catalog-token-value">#000</span>
+              </div>
+              <div class="catalog-swatch">
+                <div class="catalog-swatch-chip" style="background: var(--color-border)"></div>
+                <span class="catalog-token-name">--color-border</span>
+                <span class="catalog-token-value">#000</span>
+              </div>
+              <div class="catalog-swatch">
+                <div class="catalog-swatch-chip" style="background: var(--color-selection-bg); color: var(--color-selection-fg); display: flex; align-items: center; padding-inline: 8px; font-size: var(--text-sm);">Selected</div>
+                <span class="catalog-token-name">--color-selection-bg / -fg</span>
+                <span class="catalog-token-value">#000 / #fff</span>
+              </div>
+            </div>
+          </section>
+
+          <section class="catalog-section" aria-labelledby="catalog-typography">
+            <h2 id="catalog-typography">Typography</h2>
+            <div class="catalog-type-row"><code>--text-4xl (2rem)</code><span style="font-size: var(--text-4xl)">記事タイトル見出し</span></div>
+            <div class="catalog-type-row"><code>--text-3xl (1.75rem)</code><span style="font-size: var(--text-3xl)">モバイル記事見出し</span></div>
+            <div class="catalog-type-row"><code>--text-2xl (1.625rem)</code><span style="font-size: var(--text-2xl)">プレビュー見出し</span></div>
+            <div class="catalog-type-row"><code>--text-xl (1.375rem)</code><span style="font-size: var(--text-xl)">中幅プレビュー見出し</span></div>
+            <div class="catalog-type-row"><code>--text-lg (1.1875rem)</code><span style="font-size: var(--text-lg)">節見出し h2</span></div>
+            <div class="catalog-type-row"><code>--text-md (1.0625rem)</code><span style="font-size: var(--text-md)">記事本文・小見出し h3</span></div>
+            <div class="catalog-type-row"><code>--text-base (1rem)</code><span style="font-size: var(--text-base)">一覧・標準本文</span></div>
+            <div class="catalog-type-row"><code>--text-sm (0.875rem)</code><span style="font-size: var(--text-sm)">日付・戻るリンク・コード・表</span></div>
+            <div class="catalog-type-row"><code>--font-numeric</code><span style="font-family: var(--font-numeric); font-variant-numeric: tabular-nums;">2026.01.01</span></div>
+            <div class="catalog-type-row"><code>--font-mono</code><span style="font-family: var(--font-mono)">const value = 42;</span></div>
+          </section>
+
+          <section class="catalog-section" aria-labelledby="catalog-spacing">
+            <h2 id="catalog-spacing">Spacing &amp; Layout</h2>
+            <table>
+              <thead>
+                <tr><th>Token</th><th>Value</th><th>Preview</th></tr>
+              </thead>
+              <tbody>
+                <tr><td><code>--space-xs</code></td><td>6px</td><td><span class="catalog-space-bar" style="width: var(--space-xs)"></span></td></tr>
+                <tr><td><code>--space-sm</code></td><td>12px</td><td><span class="catalog-space-bar" style="width: var(--space-sm)"></span></td></tr>
+                <tr><td><code>--space-md</code></td><td>20px</td><td><span class="catalog-space-bar" style="width: var(--space-md)"></span></td></tr>
+                <tr><td><code>--space-lg</code></td><td>28px</td><td><span class="catalog-space-bar" style="width: var(--space-lg)"></span></td></tr>
+                <tr><td><code>--space-xl</code></td><td>32px</td><td><span class="catalog-space-bar" style="width: var(--space-xl)"></span></td></tr>
+                <tr><td><code>--layout-article-width</code></td><td>680px</td><td>記事本文最大幅</td></tr>
+                <tr><td><code>--layout-column-max-width</code></td><td>720px</td><td>一覧・プレビューカラム最大幅</td></tr>
+                <tr><td><code>--layout-max-width</code></td><td>1184px</td><td>ページヘッダー・一覧最大幅</td></tr>
+              </tbody>
+            </table>
+          </section>
+
+          <section class="catalog-section" aria-labelledby="catalog-navigation">
+            <h2 id="catalog-navigation">Header &amp; Navigation</h2>
+            <div class="catalog-specimen">
+              <div class="site-head"><a class="wordmark" href="#catalog-navigation">9356</a></div>
+            </div>
+            <p><a class="back" href="/">一覧に戻る</a></p>
+          </section>
+
+          <section class="catalog-section" aria-labelledby="catalog-entries">
+            <h2 id="catalog-entries">Entries List</h2>
+            <div class="catalog-specimen">
+              <ul class="entries" aria-label="記事一覧サンプル">
+                <li class="entry"><a class="entry-link" href="#catalog-entries"><time class="entry-date" datetime="2026-01-01">2026</time><span class="entry-gap">&nbsp;</span><span class="entry-title">サンプル記事のタイトル</span></a></li>
+                <li class="entry"><a class="entry-link" href="#catalog-entries"><time class="entry-date" datetime="2025-06-15">2025</time><span class="entry-gap">&nbsp;</span><span class="entry-title">長いタイトルでもインデントが揃って折り返される表示例</span></a></li>
+              </ul>
+            </div>
+          </section>
+
+          <section class="catalog-section" aria-labelledby="catalog-article">
+            <h2 id="catalog-article">Article Elements</h2>
+            <time class="article-date" datetime="2026-01-01">2026.01.01</time>
+            <h3>小見出しのサンプル</h3>
+            <p>本文の段落です。<a href="https://example.com">外部リンク</a>や<code>inline code</code>を含みます。<sup><a id="footnote-ref-1" href="#footnote-1" data-footnote-ref aria-describedby="footnote-label">[1]</a></sup></p>
+            <ul>
+              <li>箇条書きの項目 1</li>
+              <li>箇条書きの項目 2</li>
+            </ul>
+            <blockquote>
+              <p>引用ブロックの表示例です。左側に1pxの罫線を持ちます。</p>
+            </blockquote>
+            <aside class="message">
+              <p>メッセージブロック（GFM Alert / <code>.message</code>）の表示例です。</p>
+            </aside>
+            <pre><code>function greet(name: string): string {
+  return `Hello, ${name}`;
+}</code></pre>
+            <table>
+              <thead>
+                <tr><th>項目</th><th>説明</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>表の行 1</td><td>下罫線のみの簡潔なレイアウト</td></tr>
+                <tr><td>表の行 2</td><td>横スクロール対応</td></tr>
+              </tbody>
+            </table>
+            <div class="recipe-card-scroll">
+              <table class="recipe-card">
+                <caption>レシピ表サンプル</caption>
+                <thead>
+                  <tr><th class="ingredient">材料</th><th>分量</th><th>備考</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td class="ingredient">材料 A<small>補足テキスト</small></td><td>100g</td><td>下ごしらえ済み</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <section class="footnotes" aria-labelledby="footnote-label">
+              <h2 id="footnote-label" class="sr-only">Footnotes</h2>
+              <ol>
+                <li id="footnote-1">脚注のサンプルです。 <a href="#footnote-ref-1" data-footnote-backref aria-label="Back to reference 1">↩</a></li>
+              </ol>
+            </section>
+          </section>
+        </div>
+      </article>
+    </main>
+  </body>
+</html>

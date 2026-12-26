@@ -1,0 +1,45 @@
+:root {
+  --color-bg: #fff;
+  --color-fg: #000;
+  --color-border: #000;
+  --color-selection-bg: #000;
+  --color-selection-fg: #fff;
+
+  --font-sans: Arial, "Hiragino Kaku Gothic ProN", "Noto Sans JP", Meiryo, sans-serif;
+  --font-numeric: Arial, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-md: 1.0625rem;
+  --text-lg: 1.1875rem;
+  --text-xl: 1.375rem;
+  --text-2xl: 1.625rem;
+  --text-3xl: 1.75rem;
+  --text-4xl: 2rem;
+
+  --leading-base: 1.5;
+  --leading-entry: 1.6;
+  --leading-heading: 1.65;
+  --leading-subhead: 1.7;
+  --leading-code: 1.8;
+  --leading-list: 2;
+  --leading-body: 2.1;
+
+  --layout-max-width: 1184px;
+  --layout-column-max-width: 720px;
+  --layout-article-width: 680px;
+  --layout-gutter: 32px;
+  --layout-gutter-mobile: 22px;
+  --layout-column-gap: 24px;
+
+  --space-xs: 6px;
+  --space-sm: 12px;
+  --space-md: 20px;
+  --space-lg: 28px;
+  --space-xl: 32px;
+
+  --border-width: 1px;
+  --focus-outline-offset: 5px;
+  --underline-offset: 4px;
+}

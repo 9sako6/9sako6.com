@@ -2,11 +2,11 @@
   display: flex;
   justify-content: space-between;
   align-items: baseline;
-  padding: 30px 32px 0;
-  max-width: 1184px;
+  padding: 30px var(--layout-gutter) 0;
+  max-width: var(--layout-max-width);
   margin-inline: auto;
-  font-size: 1rem;
-  line-height: 1.5;
+  font-size: var(--text-base);
+  line-height: var(--leading-base);
 }
 .wordmark {
   font-weight: 400;
@@ -14,45 +14,45 @@
   line-height: normal;
 }
 .index {
-  padding: 68px 32px 32px;
-  max-width: 1184px;
+  padding: 68px var(--layout-gutter) var(--space-xl);
+  max-width: var(--layout-max-width);
   margin-inline: auto;
 }
 .entries {
   list-style: none;
   padding: 0;
   margin: 0;
-  width: calc((100% - 24px) / 2);
-  max-width: 720px;
+  width: calc((100% - var(--layout-column-gap)) / 2);
+  max-width: var(--layout-column-max-width);
 }
 .entry {
   min-height: 38px;
-  padding: 6px 0 6px calc(4ch + 12px);
-  text-indent: calc(-4ch - 12px);
-  font-size: 1rem;
-  line-height: 1.6;
+  padding: var(--space-xs) 0 var(--space-xs) calc(4ch + var(--space-sm));
+  text-indent: calc(-4ch - var(--space-sm));
+  font-size: var(--text-base);
+  line-height: var(--leading-entry);
 }
 .entry-link {
   display: inline;
 }
 .entry-gap {
   white-space: pre;
-  word-spacing: calc(12px - .5ch);
+  word-spacing: calc(var(--space-sm) - .5ch);
 }
 .entry-title {
   font-size: inherit;
   overflow-wrap: anywhere;
 }
 .entry-date {
-  font-family: Arial,sans-serif;
+  font-family: var(--font-numeric);
   font-size: inherit;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 .entry-link:hover,.wordmark:hover,.back:hover {
   text-decoration: underline;
-  text-underline-offset: 4px;
-  text-decoration-thickness: 1px;
+  text-underline-offset: var(--underline-offset);
+  text-decoration-thickness: var(--border-width);
 }
 
 html.preview-open .entry:not(.is-previewing) .entry-link:hover {
@@ -65,17 +65,17 @@ html.preview-open .entry.is-previewing .entry-link {
 
 html.preview-open .entry.is-previewing .entry-title {
   text-decoration: underline;
-  text-underline-offset: 4px;
-  text-decoration-thickness: 1px;
+  text-underline-offset: var(--underline-offset);
+  text-decoration-thickness: var(--border-width);
 }
 .preview {
   position: fixed;
   top: 115px;
-  left: calc(50% + 12px);
-  bottom: 32px;
-  width: calc((min(100% - 64px, 1120px) - 24px) / 2);
-  max-width: 720px;
-  background: #fff;
+  left: calc(50% + var(--space-sm));
+  bottom: var(--space-xl);
+  width: calc((min(100% - 64px, 1120px) - var(--layout-column-gap)) / 2);
+  max-width: var(--layout-column-max-width);
+  background: var(--color-bg);
   z-index: 3;
   display: flex;
   flex-direction: column;
@@ -91,49 +91,49 @@ html.preview-open .entry.is-previewing .entry-title {
   padding: 14px 16px 40px 0;
 }
 .article-date {
-  font-size: 0.875rem;
+  font-size: var(--text-sm);
   font-variant-numeric: tabular-nums;
   display: block;
   margin-bottom: 22px;
 }
 .article h1 {
   font-weight: 400;
-  font-size: 1.625rem;
-  line-height: 1.65;
+  font-size: var(--text-2xl);
+  line-height: var(--leading-heading);
   letter-spacing: -.025em;
-  margin: 0 0 32px;
+  margin: 0 0 var(--space-xl);
   overflow-wrap: anywhere;
 }
 .article p {
-  font-size: 1rem;
-  line-height: 2.1;
+  font-size: var(--text-base);
+  line-height: var(--leading-body);
   margin: 0 0 24px;
   overflow-wrap: anywhere;
 }
 
 .article-page {
   width: calc(100% - 48px);
-  max-width: 680px;
+  max-width: var(--layout-article-width);
   margin: 72px auto 120px;
 }
 .article-page h1 {
-  font-size: 2rem;
+  font-size: var(--text-4xl);
 }
 .article-page p {
-  font-size: 1.0625rem;
+  font-size: var(--text-md);
 }
 .back {
-  font-size: 0.875rem;
+  font-size: var(--text-sm);
 }
 
 .article-content h2 {
-  font-size: 1.1875rem;
+  font-size: var(--text-lg);
   margin: 40px 0 18px;
   font-weight: 400;
-  line-height: 1.7;
+  line-height: var(--leading-subhead);
 }
 .article-content h3 {
-  font-size: 1.0625rem;
+  font-size: var(--text-md);
   font-weight: 400;
   margin: 30px 0 16px;
 }
@@ -144,11 +144,11 @@ html.preview-open .entry.is-previewing .entry-title {
 }
 .article-content ul,.article-content ol {
   padding-left: 1.5em;
-  line-height: 2;
+  line-height: var(--leading-list);
   margin: 0 0 24px;
 }
 .article-content li {
-  margin-bottom: 6px;
+  margin-bottom: var(--space-xs);
   overflow-wrap: anywhere;
 }
 .article-content img {
@@ -159,27 +159,27 @@ html.preview-open .entry.is-previewing .entry-title {
 }
 .article-content .image-masonry {
   columns: 2;
-  column-gap: 12px;
-  margin: 32px 0;
+  column-gap: var(--space-sm);
+  margin: var(--space-xl) 0;
 }
 .article-content .image-masonry img {
   width: 100%;
   break-inside: avoid;
-  margin: 0 0 12px;
+  margin: 0 0 var(--space-sm);
 }
 .article-content pre {
   max-width: 100%;
   overflow-x: auto;
   padding: 16px 0;
-  border-top: 1px solid #000;
-  border-bottom: 1px solid #000;
-  line-height: 1.8;
-  font-size: 0.875rem;
+  border-top: var(--border-width) solid var(--color-border);
+  border-bottom: var(--border-width) solid var(--color-border);
+  line-height: var(--leading-code);
+  font-size: var(--text-sm);
   overscroll-behavior-x: contain;
-  margin: 28px 0;
+  margin: var(--space-lg) 0;
 }
 .article-content code {
-  font-family: ui-monospace,SFMono-Regular,Menlo,monospace;
+  font-family: var(--font-mono);
   font-size: .9em;
   overflow-wrap: anywhere;
 }
@@ -188,9 +188,9 @@ html.preview-open .entry.is-previewing .entry-title {
   overflow-wrap: normal;
 }
 .article-content blockquote {
-  margin: 28px 0;
-  padding-left: 20px;
-  border-left: 1px solid #000;
+  margin: var(--space-lg) 0;
+  padding-left: var(--space-md);
+  border-left: var(--border-width) solid var(--color-border);
 }
 .article-content blockquote p:last-child {
   margin-bottom: 0;
@@ -200,16 +200,16 @@ html.preview-open .entry.is-previewing .entry-title {
   max-width: 100%;
   overflow-x: auto;
   border-collapse: collapse;
-  margin: 28px 0;
-  font-size: 0.875rem;
+  margin: var(--space-lg) 0;
+  font-size: var(--text-sm);
 }
 .article-content td,.article-content th {
-  padding: 8px 12px;
-  border-bottom: 1px solid #000;
+  padding: 8px var(--space-sm);
+  border-bottom: var(--border-width) solid var(--color-border);
   text-align: left;
 }
 .article-content .recipe-card-scroll {
-  margin: 28px 0;
+  margin: var(--space-lg) 0;
   overflow-x: auto;
   scrollbar-width: thin;
 }
@@ -220,21 +220,21 @@ html.preview-open .entry.is-previewing .entry-title {
   max-width: none;
   margin: 0;
   border-collapse: collapse;
-  font-size: 1rem;
+  font-size: var(--text-base);
 }
 .article-content .recipe-card caption {
-  padding: 12px;
-  border: 1px solid #000;
+  padding: var(--space-sm);
+  border: var(--border-width) solid var(--color-border);
   border-bottom: 0;
   text-align: left;
 }
 .article-content .recipe-card th,.article-content .recipe-card td {
   min-width: 112px;
-  padding: 10px 12px;
-  border: 1px solid #000;
+  padding: 10px var(--space-sm);
+  border: var(--border-width) solid var(--color-border);
   vertical-align: middle;
   font-weight: 400;
-  line-height: 1.6;
+  line-height: var(--leading-entry);
   text-align: center;
 }
 .article-content .recipe-card th,.article-content .recipe-card .ingredient {
@@ -246,7 +246,7 @@ html.preview-open .entry.is-previewing .entry-title {
 .article-content .recipe-card small {
   display: block;
   margin-top: 4px;
-  font-size: .875rem;
+  font-size: var(--text-sm);
 }
 .article-content .katex-display {
   overflow-x: auto;
@@ -262,18 +262,18 @@ html.preview-open .entry.is-previewing .entry-title {
   .preview {
     left: auto;
     right: 48px;
-    width: calc(40% - 24px);
+    width: calc(40% - var(--layout-column-gap));
   }
   .article h1 {
-    font-size: 1.375rem;
+    font-size: var(--text-xl);
   }
 }
 @media (max-width: 650px) {
   .site-head {
-    padding: 24px 22px 0;
+    padding: 24px var(--layout-gutter-mobile) 0;
   }
   .index {
-    padding: 54px 22px 30px;
+    padding: 54px var(--layout-gutter-mobile) 30px;
   }
   .entries {
     width: 100%;
@@ -288,22 +288,22 @@ html.preview-open .entry.is-previewing .entry-title {
     display: none;
   }
   .article h1 {
-    font-size: 1.625rem;
+    font-size: var(--text-2xl);
   }
   .article-page {
     margin-top: 58px;
   }
   .article-page h1 {
-    font-size: 1.75rem;
+    font-size: var(--text-3xl);
   }
   .article-page p {
-    font-size: 1rem;
+    font-size: var(--text-base);
   }
 }
 .article-content .message {
-  border-left: 1px solid #000;
-  padding-left: 20px;
-  margin: 28px 0;
+  border-left: var(--border-width) solid var(--color-border);
+  padding-left: var(--space-md);
+  margin: var(--space-lg) 0;
 }
 .article-content .message>:last-child {
   margin-bottom: 0;

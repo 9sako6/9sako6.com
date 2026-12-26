@@ -1,9 +1,9 @@
 :root {
   color-scheme: light;
-  font-family: Arial,"Hiragino Kaku Gothic ProN","Noto Sans JP",Meiryo,sans-serif;
+  font-family: var(--font-sans);
   font-size: 100%;
-  color: #000;
-  background: #fff;
+  color: var(--color-fg);
+  background: var(--color-bg);
 }
 * {
   box-sizing: border-box;
@@ -13,8 +13,8 @@ html {
 }
 body {
   margin: 0;
-  background: #fff;
-  color: #000;
+  background: var(--color-bg);
+  color: var(--color-fg);
 }
 a {
   -webkit-tap-highlight-color: transparent;
@@ -24,12 +24,12 @@ a {
   text-decoration: none;
 }
 a:focus-visible {
-  outline: 1px solid #000;
-  outline-offset: 5px;
+  outline: var(--border-width) solid var(--color-fg);
+  outline-offset: var(--focus-outline-offset);
 }
 ::selection {
-  background: #000;
-  color: #fff;
+  background: var(--color-selection-bg);
+  color: var(--color-selection-fg);
 }
 .sr-only,.skip-link {
   position: absolute;
@@ -44,11 +44,11 @@ a:focus-visible {
   border: 0;
 }
 .skip-link {
-  top: 12px;
-  left: 12px;
+  top: var(--space-sm);
+  left: var(--space-sm);
   z-index: 10;
-  background: #fff;
-  color: #000;
+  background: var(--color-bg);
+  color: var(--color-fg);
 }
 .skip-link:focus-visible {
   width: auto;
@@ -65,6 +65,6 @@ a:focus-visible {
     color: CanvasText;
   }
   a:focus-visible {
-    outline: 1px solid CanvasText;
+    outline: var(--border-width) solid CanvasText;
   }
 }

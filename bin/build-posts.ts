@@ -182,12 +182,15 @@ const outputImagesDir = join(outputDir, "images");
 const redirectsPath = join(outputDir, "_redirects");
 const headersPath = join(outputDir, "_headers");
 const markdownContentType = "text/markdown; charset=utf-8; variant=GFM";
-const staticEntries = ["404.html", "about", "assets", "favicon.ico"] as const;
+const staticEntries = ["404.html", "about", "assets", "catalog", "favicon.ico"] as const;
+const inlineTokensCss = readFileSync(join(rootDir, "src", "styles", "tokens.css"), "utf8");
 const inlineSiteShellCss = readFileSync(join(rootDir, "src", "styles", "site-shell.css"), "utf8");
 const inlineBlogCss = readFileSync(join(rootDir, "src", "styles", "blog.css"), "utf8");
 const previewScript = readFileSync(join(rootDir, "src", "behaviors", "preview.js"), "utf8");
 const mathScript = readFileSync(join(rootDir, "src", "behaviors", "render-math.js"), "utf8");
 const assetVersion = createHash("sha256")
+  .update(inlineTokensCss)
+  .update("\n")
   .update(inlineSiteShellCss)
   .update("\n")
   .update(inlineBlogCss)
@@ -377,7 +380,8 @@ function layout(
     <meta property="og:url" content="${escapeHtml(canonicalUrl)}" />
     <meta name="twitter:card" content="summary" />
     <link rel="icon" href="/favicon.ico" sizes="any" />${alternateMarkdownLink}
-    <style>${inlineSiteShellCss}
+    <style>${inlineTokensCss}
+${inlineSiteShellCss}
 ${inlineBlogCss}</style>
     ${options?.includePreview ? `<script defer src="/src/behaviors/preview.js?v=${assetVersion}"></script>` : ""}
     ${mathHead}
@@ -464,6 +468,7 @@ function copyStaticEntries() {
 
   mkdirSync(join(outputDir, "src", "styles"), { recursive: true });
   mkdirSync(join(outputDir, "src", "behaviors"), { recursive: true });
+  cpSync(join(rootDir, "src", "styles", "tokens.css"), join(outputDir, "src", "styles", "tokens.css"));
   cpSync(join(rootDir, "src", "styles", "site-shell.css"), join(outputDir, "src", "styles", "site-shell.css"));
   cpSync(join(rootDir, "src", "styles", "blog.css"), join(outputDir, "src", "styles", "blog.css"));
   cpSync(join(rootDir, "src", "behaviors", "render-math.js"), join(outputDir, "src", "behaviors", "render-math.js"));
@@ -471,7 +476,7 @@ function copyStaticEntries() {
 }
 
 function versionStylesheetLinks(html: string): string {
-  return html.replace(/href="(\/src\/styles\/(?:site-shell|blog)\.css)"/g, `href="$1?v=${assetVersion}"`);
+  return html.replace(/href="(\/src\/styles\/(?:tokens|site-shell|blog)\.css)"/g, `href="$1?v=${assetVersion}"`);
 }
 
 function copyReferencedImages(posts: PublishedPost[]) {
@@ -518,6 +523,9 @@ function writeHeaders() {
     "  Cache-Control: no-store",
     "/about/*",
     "  Cache-Control: no-store",
+    "/catalog/*",
+    "  Cache-Control: no-store",
+    "  X-Robots-Tag: noindex, nofollow",
     "/assets/*",
     "  Cache-Control: no-cache",
     "/images/*",

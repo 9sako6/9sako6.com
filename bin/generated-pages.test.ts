@@ -114,8 +114,29 @@ describe("generated pages", () => {
   test("固定ページのCSS参照は生成後にバージョン付きURLになる", () => {
     const html = readGeneratedFile("about/index.html");
 
+    expect(html).toMatch(/href="\/src\/styles\/tokens\.css\?v=[a-f0-9]{12}"/);
     expect(html).toMatch(/href="\/src\/styles\/site-shell\.css\?v=[a-f0-9]{12}"/);
     expect(html).not.toContain('href="/src/styles/site-shell.css"');
+  });
+
+  test("共通トークンを全ページへ埋め込み、UIカタログは検索対象にしない", async () => {
+    const index = readGeneratedFile("index.html");
+    expect(index).toContain("--color-bg: #fff;");
+    expect(readGeneratedFile("src/styles/tokens.css")).toBe(readFileSync(join(rootDir, "src", "styles", "tokens.css"), "utf8"));
+
+    const catalog = readGeneratedFile("catalog/index.html");
+    expect(catalog).toContain('<meta name="robots" content="noindex, nofollow" />');
+    expect(catalog).toMatch(/href="\/src\/styles\/tokens\.css\?v=[a-f0-9]{12}"/);
+    expect(index).not.toContain('href="/catalog/"');
+
+    const server = createDevServer(generatedDistDir, 0);
+    try {
+      const response = await fetch(new URL("/catalog/", server.url), { redirect: "manual" });
+      expect(response.status).toBe(200);
+      expect(await response.text()).toContain("UI Catalog");
+    } finally {
+      server.stop(true);
+    }
   });
 
   test("固定ページ用の画像アセットも生成先に含める", () => {
@@ -170,6 +191,7 @@ describe("generated pages", () => {
     expect(headers).toContain("/404.html\n  Cache-Control: no-store");
     expect(headers).toContain("/posts/*\n  Cache-Control: no-store");
     expect(headers).toContain("/about/*\n  Cache-Control: no-store");
+    expect(headers).toContain("/catalog/*\n  Cache-Control: no-store\n  X-Robots-Tag: noindex, nofollow");
     expect(headers).toContain("/assets/*\n  Cache-Control: no-cache");
     expect(headers).toContain("/images/*\n  Cache-Control: no-cache");
   });
