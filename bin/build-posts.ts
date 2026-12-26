@@ -182,7 +182,7 @@ const outputImagesDir = join(outputDir, "images");
 const redirectsPath = join(outputDir, "_redirects");
 const headersPath = join(outputDir, "_headers");
 const markdownContentType = "text/markdown; charset=utf-8; variant=GFM";
-const staticEntries = ["404.html", "about", "assets", "catalog", "favicon.ico"] as const;
+const staticEntries = ["404.html", "about", "assets", "favicon.ico"] as const;
 const inlineTokensCss = readFileSync(join(rootDir, "src", "styles", "tokens.css"), "utf8");
 const inlineSiteShellCss = readFileSync(join(rootDir, "src", "styles", "site-shell.css"), "utf8");
 const inlineBlogCss = readFileSync(join(rootDir, "src", "styles", "blog.css"), "utf8");
@@ -523,9 +523,6 @@ function writeHeaders() {
     "  Cache-Control: no-store",
     "/about/*",
     "  Cache-Control: no-store",
-    "/catalog/*",
-    "  Cache-Control: no-store",
-    "  X-Robots-Tag: noindex, nofollow",
     "/assets/*",
     "  Cache-Control: no-cache",
     "/images/*",
