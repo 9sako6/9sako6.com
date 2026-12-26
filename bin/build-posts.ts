@@ -507,7 +507,24 @@ function writePosts(posts: PublishedPost[]) {
 }
 
 function writeHeaders() {
-  const lines = ["/posts/*/index.md", `  Content-Type: ${markdownContentType}`];
+  const lines = [
+    "/",
+    "  Cache-Control: no-store",
+    "/index.html",
+    "  Cache-Control: no-store",
+    "/404.html",
+    "  Cache-Control: no-store",
+    "/posts/*",
+    "  Cache-Control: no-store",
+    "/about/*",
+    "  Cache-Control: no-store",
+    "/assets/*",
+    "  Cache-Control: no-cache",
+    "/images/*",
+    "  Cache-Control: no-cache",
+    "/posts/*/index.md",
+    `  Content-Type: ${markdownContentType}`,
+  ];
 
   writeFileSync(headersPath, lines.join("\n") + "\n");
 }

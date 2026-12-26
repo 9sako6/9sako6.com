@@ -161,4 +161,16 @@ describe("generated pages", () => {
     expect(headers).toContain("/posts/*/index.md");
     expect(headers).toContain("Content-Type: text/markdown; charset=utf-8; variant=GFM");
   });
+
+  test("HTMLはキャッシュせず、画像は再検証する", () => {
+    const headers = readGeneratedFile("_headers");
+
+    expect(headers).toContain("/\n  Cache-Control: no-store");
+    expect(headers).toContain("/index.html\n  Cache-Control: no-store");
+    expect(headers).toContain("/404.html\n  Cache-Control: no-store");
+    expect(headers).toContain("/posts/*\n  Cache-Control: no-store");
+    expect(headers).toContain("/about/*\n  Cache-Control: no-store");
+    expect(headers).toContain("/assets/*\n  Cache-Control: no-cache");
+    expect(headers).toContain("/images/*\n  Cache-Control: no-cache");
+  });
 });
