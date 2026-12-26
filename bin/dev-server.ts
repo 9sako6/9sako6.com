@@ -60,8 +60,39 @@ export function createDevServer(rootDir: string, port = 3000) {
   });
 }
 
+export function createCatalogServer(rootDir: string, port = 4173) {
+  const staticDir = join(rootDir, "static");
+  const srcDir = join(rootDir, "src");
+
+  return Bun.serve({
+    port,
+    async fetch(request) {
+      const url = new URL(request.url);
+      let path: string | null = null;
+      if (url.pathname === "/" || url.pathname === "/catalog" || url.pathname === "/catalog/") {
+        path = join(staticDir, "catalog", "index.html");
+      } else if (url.pathname === "/favicon.ico") {
+        path = join(staticDir, "favicon.ico");
+      } else if (url.pathname.startsWith("/src/")) {
+        const relativePath = normalize(decodeURIComponent(url.pathname.slice("/src/".length)))
+          .replace(/^(\.\.(\/|\\|$))+/, "");
+        path = join(srcDir, relativePath);
+      }
+
+      if (!path) return new Response("Not Found", { status: 404 });
+
+      const file = Bun.file(path);
+      if (!(await file.exists())) return new Response("Not Found", { status: 404 });
+
+      return new Response(file);
+    }
+  });
+}
+
 if (import.meta.main) {
-  const rootDir = resolveServeDir(resolve(process.cwd()));
-  const server = createDevServer(rootDir, Number(process.env.PORT ?? "3000"));
-  console.log(`Serving ${rootDir} at ${server.url}`);
+  const cwd = resolve(process.cwd());
+  const catalog = process.argv.includes("--catalog");
+  const port = Number(process.env.PORT ?? (catalog ? "4173" : "3000"));
+  const server = catalog ? createCatalogServer(cwd, port) : createDevServer(resolveServeDir(cwd), port);
+  console.log(`Serving ${catalog ? "UI catalog" : resolveServeDir(cwd)} at ${server.url}`);
 }

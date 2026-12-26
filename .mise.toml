@@ -25,3 +25,7 @@ run = """
 BLOG_INCLUDE_DRAFTS=true BLOG_ALLOW_MISSING_IMAGES=true BLOG_OUTPUT_DIR=.dev-dist bun run generate
 BLOG_ROOT_DIR=.dev-dist bun run dev
 """
+
+[tasks.catalog]
+description = "Serve the UI catalog locally with Bun"
+run = "bun run catalog"

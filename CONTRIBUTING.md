@@ -25,3 +25,7 @@
 - 端末ごとの確認履歴
 
 README は公開URLだけを載せる現在の形を保ちます。
+
+## 開発
+
+UIカタログは通常のビルドに含めず、`static/catalog/` のソースを直接確認します。リポジトリのルートで `mise run catalog` を実行し、表示されたURL（既定は `http://localhost:4173/catalog/`）を開きます。ポートは `PORT` で変えられます。
